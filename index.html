@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trading Dashboard – Full</title>
+<style>
+:root{
+  --bg:#f8f9fa;
+  --sidebar:#1e293b;
+  --card:#ffffff;
+  --border:#e2e8f0;
+  --text:#0f172a;
+  --accent:#3b82f6;
+}
+
+body{
+  margin:0;
+  font-family: system-ui, Arial, sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+
+/* زر القائمة */
+.menu-toggle{
+  position:fixed;
+  top:20px;
+  left:20px;
+  z-index:1001;
+  background:var(--sidebar);
+  color:#fff;
+  border:none;
+  padding:10px 14px;
+  border-radius:8px;
+  font-size:20px;
+  cursor:pointer;
+}
+
+/* القائمة */
+.sidebar{
+  position:fixed;
+  top:0;
+  left:-260px;
+  width:260px;
+  height:100%;
+  background:var(--sidebar);
+  padding-top:80px;
+  transition:0.3s;
+  z-index:1000;
+}
+
+.sidebar.open{ left:0; }
+
+.sidebar div{
+  padding:14px 24px;
+  color:#fff;
+  cursor:pointer;
+  border-bottom:1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar div:hover{
+  background:var(--accent);
+}
+
+/* تغطية */
+.overlay{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.4);
+  z-index:999;
+}
+.overlay.active{ display:block; }
+
+/* المحتوى */
+.content{
+  padding:100px 20px;
+  max-width:900px;
+  margin:auto;
+}
+
+.section{
+  display:none;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:24px;
+}
+
+.section.active{ display:block; }
+
+/* الفورم */
+.form-group{
+  margin-bottom:16px;
+}
+
+label{
+  display:block;
+  margin-bottom:6px;
+  font-size:14px;
+}
+
+input, select{
+  width:100%;
+  padding:10px;
+  border:1px solid var(--border);
+  border-radius:6px;
+  font-size:14px;
+}
+
+button.save{
+  background:var(--accent);
+  color:#fff;
+  border:none;
+  padding:12px 20px;
+  border-radius:8px;
+  cursor:pointer;
+}
+
+/* جدول Trade Log */
+#tradeLog{
+  width:100%;
+  border-collapse:collapse;
+  margin-top:20px;
+}
+
+#tradeLog th, #tradeLog td{
+  border:1px solid var(--border);
+  padding:8px;
+  text-align:center;
+  font-size:12px;
+}
+
+#tradeLog th{
+  background:var(--sidebar);
+  color:#fff;
+}
+
+button.delete{
+  background:red;
+  color:#fff;
+  border:none;
+  padding:4px 8px;
+  border-radius:4px;
+  cursor:pointer;
+}
+
+button.export{
+  background:green;
+  color:#fff;
+  border:none;
+  padding:8px 12px;
+  border-radius:6px;
+  cursor:pointer;
+  margin-top:10px;
+}
+</style>
+</head>
+<body>
+
+<button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+
+<div id="sidebar" class="sidebar">
+  <div onclick="openSection('dash')">Dashboard</div>
+  <div onclick="openSection('add')">Add Trade</div>
+  <div onclick="openSection('history')">History</div>
+  <div onclick="openSection('calendar')">Calendar</div>
+  <div onclick="openSection('chart')">Chart</div>
+  <div onclick="openSection('settings')">Settings</div>
+</div>
+
+<div id="overlay" class="overlay" onclick="toggleSidebar()"></div>
+
+<div class="content">
+
+  <!-- Dashboard -->
+  <div id="dash" class="section active">
+    <h2>Dashboard – Funded Account</h2>
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:16px; margin-top:20px;">
+      <div style="background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:16px; text-align:center;">
+        <strong>رأس المال الثابت</strong><div id="initialCapital">10000</div>
+      </div>
+      <div style="background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:16px; text-align:center;">
+        <strong>رأس المال الحالي</strong><div id="currentBalance">10000</div>
+      </div>
+      <div style="background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:16px; text-align:center;">
+        <strong>DD المتبقي</strong><div id="dailyDrawdown">1000</div>
+      </div>
+      <div style="background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:16px; text-align:center;">
+        <strong>MD المتبقي</strong><div id="maxDrawdown">2000</div>
+      </div>
+      <div style="background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:16px; text-align:center;">
+        <strong>Target المتبقي</strong><div id="target">5000</div>
+      </div>
+      <div style="background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:16px; text-align:center;">
+        <strong>أكبر ربح</strong><div id="largestWin">0</div>
+      </div>
+      <div style="background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:16px; text-align:center;">
+        <strong>أكبر خسارة</strong><div id="largestLoss">0</div>
+      </div>
+      <div style="background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:16px; text-align:center;">
+        <strong>أكثر استراتيجية</strong><div id="mostStrategy">—</div>
+      </div>
+      <div style="background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:16px; text-align:center;">
+        <strong>أكثر جلسة تداول</strong><div id="mostSession">—</div>
+      </div>
+      <div style="background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:16px; text-align:center;">
+        <strong>نسبة الحساب</strong><div id="accountPercent">0%</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Trade مع Trade Log -->
+  <div id="add" class="section">
+    <h2>Add Trade</h2>
+    <div class="form-group"><label>الأصل / الزوج</label><input type="text" id="asset" placeholder="EURUSD"></div>
+    <div class="form-group"><label>نوع الصفقة</label><select id="type"><option>Buy</option><option>Sell</option></select></div>
+    <div class="form-group"><label>حجم اللوت</label><input type="number" step="0.01" id="lot"></div>
+    <div class="form-group"><label>سعر الدخول</label><input type="number" step="0.0001" id="entryPrice"></div>
+    <div class="form-group"><label>TP</label><input type="number" step="0.0001" id="tp"></div>
+    <div class="form-group"><label>SL</label><input type="number" step="0.0001" id="sl"></div>
+    <div class="form-group"><label>BE</label><input type="number" step="0.0001" id="be"></div>
+    <div class="form-group"><label>P/L</label><input type="number" id="pl"></div>
+    <div class="form-group"><label>الاستراتيجية</label><input type="text" id="strategy"></div>
+    <div class="form-group"><label>الجلسة</label><input type="text" id="session"></div>
+    <div class="form-group"><label>مدة الصفقة</label><input type="text" id="duration"></div>
+    <div class="form-group"><label>الحالة النفسية</label>
+      <select id="mood">
+        <option>هادي</option>
+        <option>متوتر</option>
+        <option>مركز</option>
+        <option>مرتاح</option>
+      </select>
+    </div>
+    <div class="form-group"><label>ملاحظات</label><input type="text" id="notes"></div>
+    <button class="save" onclick="addTrade()">حفظ الصفقة</button>
+
+    <!-- Trade Log -->
+    <table id="tradeLog">
+      <thead>
+        <tr>
+          <th>الأصل</th><th>نوع</th><th>اللوت</th><th>الدخول</th><th>TP</th><th>SL</th><th>BE</th><th>P/L</th><th>استراتيجية</th><th>جلسة</th><th>مدة</th><th>الحالة النفسية</th><th>ملاحظات</th><th>حذف</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <button class="export" onclick="exportExcel()">تصدير Excel</button>
+  </div>
+
+  <!-- باقي الأقسام -->
+  <div id="history" class="section"><h2>History</h2><p>جدول الصفقات – هيكل فقط.</p></div>
+  <div id="calendar" class="section"><h2>Calendar</h2><p>تقويم التداول – لاحقًا.</p></div>
+  <div id="chart" class="section"><h2>Chart</h2><p>الرسم البياني – مكانه جاهز.</p></div>
+  <div id="settings" class="section"><h2>Settings</h2><p>إعدادات الحساب.</p></div>
+
+</div>
+
+<script>
+const sidebar = document.getElementById('sidebar');
+const overlay = document.getElementById('overlay');
+const sections = document.querySelectorAll('.section');
+
+function toggleSidebar(){
+  sidebar.classList.toggle('open');
+  overlay.classList.toggle('active');
+}
+
+function openSection(id){
+  sections.forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  toggleSidebar();
+}
+
+// Add Trade + Trade Log
+const tradeLogBody = document.querySelector('#tradeLog tbody');
+
+function addTrade(){
+  const asset = document.getElementById('asset').value;
+  const type = document.getElementById('type').value;
+  const lot = document.getElementById('lot').value;
+  const entryPrice = document.getElementById('entryPrice').value;
+  const tp = document.getElementById('tp').value;
+  const sl = document.getElementById('sl').value;
+  const be = document.getElementById('be').value;
+  const pl = document.getElementById('pl').value;
+  const strategy = document.getElementById('strategy').value;
+  const session = document.getElementById('session').value;
+  const duration = document.getElementById('duration').value;
+  const mood = document.getElementById('mood').value;
+  const notes = document.getElementById('notes').value;
+
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td>${asset}</td><td>${type}</td><td>${lot}</td><td>${entryPrice}</td>
+    <td>${tp}</td><td>${sl}</td><td>${be}</td><td>${pl}</td>
+    <td>${strategy}</td><td>${session}</td><td>${duration}</td><td>${mood}</td><td>${notes}</td>
+    <td><button class="delete" onclick="deleteTrade(this)">حذف</button></td>
+  `;
+  tradeLogBody.appendChild(tr);
+
+  // تنظيف النموذج بعد الإضافة
+  document.querySelectorAll('#add input').forEach(i=>i.value='');
+  document.getElementById('type').value='Buy';
+  document.getElementById('mood').value='هادي';
+}
+
+function deleteTrade(btn){
+  btn.parentElement.parentElement.remove();
+}
+
+// Export Excel بسيط CSV
+function exportExcel(){
+  let csv = [];
+  const rows = document.querySelectorAll('#tradeLog tr');
+  rows.forEach(r=>{
+    const cols = r.querySelectorAll('th, td');
+    const rowData = [];
+    cols.forEach(c=>{
+      rowData.push(c.innerText.replace(/,/g,''));
+    });
+    csv.push(rowData.join(','));
+  });
+  const csvStr = csv.join('\n');
+  const blob = new Blob([csvStr], {type:'text/csv'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'TradeLog.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+</script>
+
+</body>
+</html>
